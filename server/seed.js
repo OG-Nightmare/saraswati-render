@@ -58,6 +58,15 @@ async function seed(shouldConnect = false) {
     console.log('[Seed] Seeding sample vehicle showcase...');
     // Vehicles collection initialized
   }
+
+  // ── Pre-warm Google Reviews Cache (top 3 reviews, 3-day refresh cycle) ──────
+  try {
+    const { getTop3GoogleReviews } = await import('./services/googleReviews.service.js');
+    await getTop3GoogleReviews(db);
+    console.log('[Seed] ✅ Top 3 Google Maps Reviews pre-warmed and ready.');
+  } catch (err) {
+    console.warn('[Seed] Google Reviews pre-warm warning:', err.message);
+  }
 }
 
 export default seed;
