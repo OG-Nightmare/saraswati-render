@@ -40,12 +40,23 @@ export default function VehicleDetailPage() {
   const formattedPrice = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(vehicle.price);
   const waMsg = encodeURIComponent(`Hi! I'm interested in the ${vehicle.title} (₹${vehicle.price.toLocaleString()}) listed on Saraswati Motors.`);
 
+  const formatOwnership = (ownerNum) => {
+    const num = Number(ownerNum);
+    if (!num || num <= 0) return null;
+    if (num === 1) return '1st Owner';
+    if (num === 2) return '2nd Owner';
+    if (num === 3) return '3rd Owner';
+    return `${num}th Owner`;
+  };
+
+  const ownershipText = formatOwnership(vehicle.ownership);
+
   const specs = [
     { icon: Calendar, label: 'Year', value: vehicle.year },
     { icon: Gauge, label: 'KM Driven', value: `${vehicle.kilometers?.toLocaleString()} km` },
     { icon: Fuel, label: 'Fuel Type', value: vehicle.fuelType },
     { icon: Settings, label: 'Transmission', value: vehicle.transmission },
-    { icon: Users, label: 'Ownership', value: `${vehicle.ownership} Owner` },
+    ...(ownershipText ? [{ icon: Users, label: 'Ownership', value: ownershipText }] : []),
     { icon: MapPin, label: 'Reg. State', value: vehicle.registrationState },
     { icon: Shield, label: 'Insurance', value: vehicle.insuranceStatus },
   ];
@@ -54,7 +65,7 @@ export default function VehicleDetailPage() {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: `${vehicle.year} ${vehicle.title}`,
-    description: vehicle.description || `Pre-owned ${vehicle.title} in Delhi Karol Bagh. ${vehicle.kilometers?.toLocaleString()} km, ${vehicle.ownership} owner, dyno tested with verified RC transfer.`,
+    description: vehicle.description || `Pre-owned ${vehicle.title} in Delhi Karol Bagh. ${vehicle.kilometers?.toLocaleString()} km${ownershipText ? `, ${ownershipText}` : ''}, dyno tested with verified RC transfer.`,
     image: images[0] || 'https://saraswatimotors.in/s_logo_metallic.png',
     url: `https://saraswatimotors.in/inventory/${id}`,
     brand: {
@@ -82,7 +93,7 @@ export default function VehicleDetailPage() {
       {vehicle && (
         <SEO
           title={`${vehicle.year} ${vehicle.title} For Sale in Delhi | Saraswati Superbikes`}
-          description={`Verified pre-owned ${vehicle.year} ${vehicle.title} in Delhi NCR. ${vehicle.kilometers?.toLocaleString()} km, ${vehicle.ownership} owner, dyno-tested with clear legal papers & Karol Bagh showroom delivery.`}
+          description={`Verified pre-owned ${vehicle.year} ${vehicle.title} in Delhi NCR. ${vehicle.kilometers?.toLocaleString()} km${ownershipText ? `, ${ownershipText}` : ''}, dyno-tested with clear legal papers & Karol Bagh showroom delivery.`}
           keywords={`${vehicle.brand} second hand delhi, ${vehicle.title} used delhi, second hand bikes, superbikes, sports bikes, racing bikes`}
           canonicalUrl={`https://saraswatimotors.in/inventory/${id}`}
           ogImage={images[0]}

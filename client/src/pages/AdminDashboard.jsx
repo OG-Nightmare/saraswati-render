@@ -20,7 +20,7 @@ function VehicleModal({ vehicle, onClose, onSaved }) {
     price: vehicle?.price || '',
     fuelType: vehicle?.fuelType || 'Petrol',
     transmission: vehicle?.transmission || 'Manual',
-    ownership: vehicle?.ownership || 1,
+    ownership: vehicle?.ownership !== undefined ? vehicle.ownership : 1,
     kilometers: vehicle?.kilometers || '',
     description: vehicle?.description || '',
     features: vehicle?.features || '',
@@ -106,6 +106,7 @@ function VehicleModal({ vehicle, onClose, onSaved }) {
       const fd = new FormData();
       const data = {
         ...form,
+        ownership: form.ownership === '' || isNaN(Number(form.ownership)) ? 0 : Math.max(0, Number(form.ownership)),
         features: typeof form.features === 'string' ? form.features.split(',').map(s => s.trim()).filter(Boolean) : form.features,
         keepImages, // tell server which existing images to keep
         thumbnail: validThumbnail,
@@ -182,8 +183,24 @@ function VehicleModal({ vehicle, onClose, onSaved }) {
               </select>
             </div>
             <div>
-              <label className="text-[#BDBDBD] text-xs mb-1 block">Ownership</label>
-              <input className={inputCls} type="number" min="1" max="5" value={form.ownership} onChange={e => set('ownership', +e.target.value)} />
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-[#BDBDBD] text-xs block">Ownership</label>
+                <span className="text-[10px] text-[#888]">(0 = Hide on website)</span>
+              </div>
+              <input
+                className={inputCls}
+                type="number"
+                min="0"
+                max="10"
+                value={form.ownership}
+                onChange={e => set('ownership', e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10) || 0))}
+                placeholder="0 to hide ownership"
+              />
+              {Number(form.ownership) === 0 && (
+                <span className="text-[10px] text-amber-400 block mt-0.5 font-medium">
+                  Ownership will not be shown on the website
+                </span>
+              )}
             </div>
             <div>
               <label className="text-[#BDBDBD] text-xs mb-1 block">Status</label>
