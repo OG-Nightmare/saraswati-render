@@ -12,6 +12,7 @@ uploads/
 **/.env.*
 !.env.example
 !**/.env.example
+!server/.env
 .wrangler/
 **/.wrangler/
 *.exe
