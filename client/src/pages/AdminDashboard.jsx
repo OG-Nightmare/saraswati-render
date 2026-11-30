@@ -38,7 +38,11 @@ function VehicleModal({ vehicle, onClose, onSaved }) {
   });
   const [files, setFiles] = useState([]);                           // new files to upload
   const [keepImages, setKeepImages] = useState(vehicle?.images || []); // existing images to keep
-  const [thumbnail, setThumbnail] = useState(vehicle?.images?.[0]?.url || (vehicle?.images?.[0] && typeof vehicle.images[0] === 'object' ? vehicle.images[0].url : vehicle?.images?.[0]) || 'new-0');
+  const [thumbnail, setThumbnail] = useState(
+    vehicle?.thumbnail ||
+    (vehicle?.images?.[0] ? (typeof vehicle.images[0] === 'object' ? vehicle.images[0].url : vehicle.images[0]) : null) ||
+    'new-0'
+  );
   const [loading, setLoading] = useState(false);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));

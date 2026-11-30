@@ -95,7 +95,7 @@ router.get('/', async (c) => {
     const projection = {
       title: 1, brand: 1, model: 1, type: 1, category: 1, subcategory: 1,
       year: 1, price: 1, fuelType: 1, transmission: 1, ownership: 1,
-      kilometers: 1, features: 1, images: 1, registrationState: 1,
+      kilometers: 1, features: 1, images: 1, thumbnail: 1, registrationState: 1,
       insuranceStatus: 1, status: 1, featured: 1, createdAt: 1,
       power: 1, acceleration: 1, topSpeed: 1, displacement: 1, torque: 1, weight: 1,
     };

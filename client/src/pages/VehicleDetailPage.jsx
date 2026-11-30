@@ -35,7 +35,14 @@ export default function VehicleDetailPage() {
     </div>
   );
 
-  const rawImages = vehicle.images?.length ? vehicle.images : ['https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1200&q=80'];
+  const thumbUrl = vehicle.thumbnail && typeof vehicle.thumbnail === 'string' ? vehicle.thumbnail : null;
+  const baseImages = vehicle.images?.length ? vehicle.images : ['https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1200&q=80'];
+  const rawImages = thumbUrl
+    ? [
+        { url: thumbUrl },
+        ...baseImages.filter(img => (typeof img === 'object' ? img.url : img) !== thumbUrl),
+      ]
+    : baseImages;
   const images = rawImages.map(img => optimizeImageUrl(img && typeof img === 'object' ? img.url : img, 1200));
   const formattedPrice = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(vehicle.price);
   const waMsg = encodeURIComponent(`Hi! I'm interested in the ${vehicle.title} (₹${vehicle.price.toLocaleString()}) listed on Saraswati Motors.`);

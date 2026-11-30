@@ -5,7 +5,8 @@ import { Fuel, Calendar, Gauge, ArrowRight, Zap, MapPin, ShieldCheck, Flame } fr
 import { optimizeImageUrl } from '../lib/imageOptimizer';
 
 function VehicleCardComponent({ vehicle, index = 0 }) {
-  const firstImg = vehicle.images?.[0];
+  const thumbUrl = vehicle.thumbnail && typeof vehicle.thumbnail === 'string' ? vehicle.thumbnail : null;
+  const firstImg = thumbUrl ? { url: thumbUrl } : vehicle.images?.[0];
   const rawImg = (firstImg && typeof firstImg === 'object' ? firstImg.url : firstImg) || 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80';
   const img = optimizeImageUrl(rawImg, 700);
   const formattedPrice = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(vehicle.price);
