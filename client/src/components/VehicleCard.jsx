@@ -2,13 +2,17 @@ import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Fuel, Calendar, Gauge, ArrowRight, Zap, MapPin, ShieldCheck, Flame } from 'lucide-react';
-import { optimizeImageUrl } from '../lib/imageOptimizer';
+import { buildSrcSet } from '../lib/imageOptimizer';
 
 function VehicleCardComponent({ vehicle, index = 0 }) {
-  const thumbUrl = vehicle.thumbnail && typeof vehicle.thumbnail === 'string' ? vehicle.thumbnail : null;
-  const firstImg = thumbUrl ? { url: thumbUrl } : vehicle.images?.[0];
-  const rawImg = (firstImg && typeof firstImg === 'object' ? firstImg.url : firstImg) || 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80';
-  const img = optimizeImageUrl(rawImg, 700);
+  // Prefer the admin-chosen thumbnail; fall back to first image
+  const thumbUrl = vehicle.thumbnail && typeof vehicle.thumbnail === 'string'
+    ? vehicle.thumbnail
+    : (vehicle.images?.[0] ? (typeof vehicle.images[0] === 'object' ? vehicle.images[0].url : vehicle.images[0]) : null);
+
+  const fallback = 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80';
+  const { src, srcSet, sizes } = buildSrcSet(thumbUrl || fallback, 'thumb');
+
   const formattedPrice = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(vehicle.price);
 
   return (
@@ -24,10 +28,15 @@ function VehicleCardComponent({ vehicle, index = 0 }) {
       {/* Image Container */}
       <div className="relative overflow-hidden h-60 sm:h-72 w-full bg-[#0F172A]">
         <img
-          src={img}
+          src={src}
+          srcSet={srcSet}
+          sizes={sizes || '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'}
           alt={vehicle.title}
+          width={400}
+          height={300}
           className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
           loading={index < 4 ? 'eager' : 'lazy'}
+          fetchPriority={index < 2 ? 'high' : 'auto'}
           decoding="async"
         />
 

@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Phone, MessageCircle, Calendar, Gauge, Fuel, Settings, Users, Shield, MapPin, ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import SEO from '../components/SEO';
-import { optimizeImageUrl } from '../lib/imageOptimizer';
+import { optimizeImageUrl, buildSrcSet } from '../lib/imageOptimizer';
 import api from '../lib/api';
 
 export default function VehicleDetailPage() {
@@ -43,7 +43,18 @@ export default function VehicleDetailPage() {
         ...baseImages.filter(img => (typeof img === 'object' ? img.url : img) !== thumbUrl),
       ]
     : baseImages;
-  const images = rawImages.map(img => optimizeImageUrl(img && typeof img === 'object' ? img.url : img, 1200));
+
+  // Build three URL tiers per image for progressive loading
+  const imageSet = rawImages.map(img => {
+    const raw = typeof img === 'object' ? img.url : img;
+    const { src: standard, srcSet, sizes } = buildSrcSet(raw, 'standard');
+    const { src: hiRes } = buildSrcSet(raw, 'hires');
+    const { src: thumbSrc } = buildSrcSet(raw, 'thumb');
+    return { standard, srcSet, sizes, hiRes, thumbSrc };
+  });
+
+  // Backward-compat: `images` array keeps standard URLs for SEO/schema usage
+  const images = imageSet.map(s => s.standard);
   const formattedPrice = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(vehicle.price);
   const waMsg = encodeURIComponent(`Hi! I'm interested in the ${vehicle.title} (₹${vehicle.price.toLocaleString()}) listed on Saraswati Motors.`);
 
@@ -121,8 +132,12 @@ export default function VehicleDetailPage() {
               {/* Image Transition wrapper */}
               <motion.img
                 key={imgIdx}
-                src={images[imgIdx]}
+                src={imageSet[imgIdx].standard}
+                srcSet={imageSet[imgIdx].srcSet}
+                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 70vw, 1000px"
                 alt={vehicle.title}
+                width={1000}
+                height={667}
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
@@ -161,7 +176,7 @@ export default function VehicleDetailPage() {
             {/* Thumbnails list */}
             {images.length > 1 && (
               <div className="flex gap-2.5 overflow-x-auto pb-3 pt-1 px-1 scrollbar-thin">
-                {images.map((img, i) => (
+                {imageSet.map((imgData, i) => (
                   <button
                     key={i}
                     onClick={() => setImgIdx(i)}
@@ -172,7 +187,7 @@ export default function VehicleDetailPage() {
                     }`}
                   >
                     <img
-                      src={img}
+                      src={imgData.thumbSrc}
                       alt={`${vehicle.title} thumbnail ${i + 1}`}
                       width={88}
                       height={64}
@@ -294,10 +309,20 @@ export default function VehicleDetailPage() {
         </div>
       </div>
 
-      {/* Image Modal */}
+      {/* Image Modal — loads 1800px hi-res only when user opens zoom */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-[#111118]/95 flex items-center justify-center p-4" onClick={() => setModalOpen(false)}>
-          <img src={images[imgIdx]} alt={vehicle.title} className="max-w-full max-h-full object-contain rounded-xl" onClick={e => e.stopPropagation()} />
+          <img
+            src={imageSet[imgIdx].hiRes}
+            srcSet={imageSet[imgIdx].srcSet}
+            sizes="100vw"
+            alt={vehicle.title}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="max-w-full max-h-full object-contain rounded-xl"
+            onClick={e => e.stopPropagation()}
+          />
           <button onClick={() => setModalOpen(false)} className="absolute top-4 right-4 text-white text-2xl font-bold w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">✕</button>
         </div>
       )}

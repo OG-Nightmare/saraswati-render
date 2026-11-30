@@ -6,6 +6,29 @@ import { useAuth } from '../context/AuthContext';
 import api from '../lib/api';
 import toast from 'react-hot-toast';
 import BikeLoader from '../components/BikeLoader';
+import imageCompression from 'browser-image-compression';
+
+// ── Browser-side image compression (runs BEFORE upload to Cloudinary) ──────────
+// Generates a compressed File ready for multipart upload.
+// - maxSizeMB: hard cap on what lands on Cloudinary
+// - maxWidthOrHeight: pre-scales raw 4K/6K sensor images before they ever touch the wire
+const COMPRESS_OPTIONS = {
+  maxSizeMB: 1.5,          // keep each upload under 1.5 MB
+  maxWidthOrHeight: 2400,  // pre-scale huge raws; Cloudinary will further resize per tier
+  useWebWorker: true,      // non-blocking — UI stays responsive during compression
+  fileType: 'image/webp',  // convert to WebP right in the browser
+  initialQuality: 0.85,
+};
+
+async function compressFile(file) {
+  try {
+    const compressed = await imageCompression(file, COMPRESS_OPTIONS);
+    // Preserve a friendly filename with .webp extension
+    return new File([compressed], file.name.replace(/\.[^.]+$/, '.webp'), { type: 'image/webp' });
+  } catch {
+    return file; // graceful fallback: upload original if compression fails
+  }
+}
 
 // ── Vehicle Form Modal ─────────────────────────────────────────────────────────
 function VehicleModal({ vehicle, onClose, onSaved }) {
@@ -317,7 +340,20 @@ function VehicleModal({ vehicle, onClose, onSaved }) {
                 <span className="text-[#BDBDBD] text-sm">
                   {files.length ? `${files.length} new file(s) selected` : 'Click to select images (multiple allowed)'}
                 </span>
-                <input type="file" multiple accept="image/*" className="hidden" onChange={e => setFiles(Array.from(e.target.files))} />
+                <input
+                  type="file"
+                  multiple
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async e => {
+                    const selected = Array.from(e.target.files);
+                    const compressionToast = toast.loading(`Compressing ${selected.length} image(s) to WebP…`);
+                    const compressed = await Promise.all(selected.map(compressFile));
+                    toast.dismiss(compressionToast);
+                    toast.success(`${compressed.length} image(s) compressed & ready`);
+                    setFiles(compressed);
+                  }}
+                />
               </label>
               {/* New file previews */}
               {files.length > 0 && (
