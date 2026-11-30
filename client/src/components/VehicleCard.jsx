@@ -12,6 +12,7 @@ function VehicleCardComponent({ vehicle, index = 0 }) {
   const formattedPrice = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(vehicle.price);
 
   return (
+    <Link to={`/inventory/${vehicle._id}`} className="block">
     <motion.div
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -103,6 +104,7 @@ function VehicleCardComponent({ vehicle, index = 0 }) {
         </Link>
       </div>
     </motion.div>
+    </Link>
   );
 }
 
